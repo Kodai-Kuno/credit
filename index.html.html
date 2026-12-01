@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<!-- スマホで正しい幅で表示するために必須 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0077b6">
+<title>CREDIT PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #0077b6; --light-blue: #00b4d8; --red: #ff4d4d; --yellow: #ffd60a;
+  --bg: #f8fbff; --card: #ffffff;
+  --font-main: 'Noto Sans JP', sans-serif; --font-num: 'Montserrat', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); font-family: var(--font-main); margin: 0; padding: 0; display: flex; justify-content: center; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+.app-container { width: 100%; max-width: 480px; min-height: 100vh; min-height: 100dvh; background: var(--card); display: flex; flex-direction: column; }
+
+header { background: var(--blue); color: white; padding: 15px 16px; padding-top: max(15px, env(safe-area-inset-top)); text-align: center; }
+header h1 { margin: 0; font-family: var(--font-num); font-size: 1.3rem; letter-spacing: 2px; }
+header p { margin: 4px 0 0; font-size: 0.75rem; opacity: 0.85; }
+
+main { padding: 12px 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+button { font-family: var(--font-main); cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--light-blue); outline-offset: 2px; }
+
+.preset-row { display: flex; gap: 8px; }
+.preset-row button { flex: 1; min-height: 48px; padding: 12px 4px; border: 1.5px solid #edf2f7; background: #fff; border-radius: 12px; font-weight: bold; color: var(--blue); font-size: 0.85rem; transition: background .15s, border-color .15s; }
+.preset-row button:active { background: #e0f2fe; }
+
+.input-card { background: #f1f5f9; padding: 12px; border-radius: 16px; }
+.input-row { display: grid; grid-template-columns: 0.8fr 1.2fr 1fr; gap: 8px; margin-bottom: 8px; align-items: center; }
+.input-row.header { font-size: 0.7rem; color: #94a3b8; font-weight: 800; text-align: center; margin-bottom: 4px; }
+label { font-size: 0.9rem; color: #475569; font-weight: bold; text-align: center; }
+
+/* font-size 16px 以上で iPhone の入力時ズームを防止 */
+input { width: 100%; min-height: 48px; padding: 10px 0; border: 1.5px solid #e2e8f0; border-radius: 10px; text-align: center; font-family: var(--font-num); font-size: 1.1rem; font-weight: 700; color: #2d3436; background: #fff; -moz-appearance: textfield; appearance: textfield; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input:focus { border-color: var(--blue); outline: none; }
+input.invalid { border-color: var(--red); background: #fff5f5; }
+.w-input { color: var(--light-blue); border: 1.5px dashed var(--light-blue); background: #fdfdfd; }
+.error-msg { font-size: 0.8rem; color: var(--red); text-align: center; display: none; margin-top: 6px; font-weight: bold; }
+.error-msg.show { display: block; }
+
+.dashboard { background: var(--blue); padding: 16px; border-radius: 20px; color: white; box-shadow: 0 8px 20px rgba(0, 119, 182, 0.2); }
+.main-stats { display: flex; align-items: center; justify-content: space-around; margin-bottom: 14px; }
+#rank-badge { width: 64px; height: 64px; background: white; color: var(--blue); border-radius: 15px; display: flex; align-items: center; justify-content: center; font-family: var(--font-num); font-size: 2.2rem; font-weight: 800; }
+#rank-badge.rank-F { color: var(--red); }
+.total-box span { font-family: var(--font-num); font-size: 2.8rem; font-weight: 800; line-height: 1; }
+.total-box small { display: block; font-size: 0.7rem; opacity: 0.85; letter-spacing: 1px; }
+.total-box small:last-child { display: inline; margin-left: 4px; }
+
+.target-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.target-box { background: rgba(255,255,255,0.12); padding: 10px 2px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; border: 1px solid rgba(255,255,255,0.1); min-width: 0; }
+.target-box span { font-size: 0.7rem; font-weight: bold; margin-bottom: 4px; }
+.target-box strong { font-family: var(--font-num); font-size: 0.95rem; color: var(--yellow); white-space: nowrap; }
+.target-box strong.ok { color: #7dffb0; }
+.target-box strong.ng { color: #ffb3b3; }
+.calc-note { font-size: 0.7rem; text-align: center; margin: 10px 0 0; opacity: 0.8; line-height: 1.5; }
+
+.reset-btn { margin-top: auto; min-height: 56px; padding: 16px; background: var(--red); color: white; border: none; border-radius: 18px; font-family: var(--font-num); font-weight: 800; font-size: 1rem; box-shadow: 0 4px 0 #cc0000; }
+.reset-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #cc0000; }
+
+/* 小さいスマホ（iPhone SE など 360px 未満）：目標を 2×2 に */
+@media (max-width: 359px) {
+  .target-grid { grid-template-columns: repeat(2, 1fr); }
+  .input-row { gap: 6px; }
+  label { font-size: 0.8rem; }
+}
+
+/* マウス操作の端末だけホバー効果 */
+@media (hover: hover) {
+  .preset-row button:hover { border-color: var(--light-blue); background: #f0f9ff; }
+  .reset-btn:hover { filter: brightness(1.05); }
+}
+
+/* パソコン・タブレット：2カラム＋カード表示 */
+@media (min-width: 768px) {
+  body { align-items: flex-start; padding: 40px 24px; min-height: 100vh; }
+  .app-container { max-width: 880px; min-height: auto; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 60, 100, 0.12); }
+  header { padding: 24px; }
+  header h1 { font-size: 1.8rem; letter-spacing: 4px; }
+  header p { font-size: 0.85rem; }
+  main {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "preset preset"
+      "input  dash"
+      "input  reset";
+    grid-template-rows: auto 1fr auto;
+    gap: 20px;
+  }
+  .preset-row { grid-area: preset; }
+  .preset-row button { font-size: 0.95rem; }
+  .input-card { grid-area: input; padding: 20px; }
+  .dashboard { grid-area: dash; padding: 24px; display: flex; flex-direction: column; justify-content: center; }
+  .reset-btn { grid-area: reset; margin-top: 0; }
+  #rank-badge { width: 80px; height: 80px; font-size: 2.8rem; }
+  .total-box span { font-size: 3.4rem; }
+  .target-box { padding: 14px 4px; }
+  .target-box strong { font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <header>
+    <h1>CREDIT PRO</h1>
+    <p id="current-subject">未入力の項目で何点必要か逆算します</p>
+  </header>
+
+  <main>
+    <div class="preset-row">
+      <button onclick="setSubject('線形代数', 20, 60, 20, 0, 0)">線形</button>
+      <button onclick="setSubject('力学', 40, 40, 0, 20, 0)">力学</button>
+      <button onclick="setSubject('数理情報', 60, 0, 0, 40, 0)">数理情報</button>
+    </div>
+
+    <div class="input-card">
+      <div class="input-row header">
+        <span>項目</span><span>点数</span><span>比重 %</span>
+      </div>
+      <div class="input-row"><label for="m-s">中間</label><input type="number" id="m-s" placeholder="0" inputmode="decimal" min="0" max="100" aria-label="中間 点数"><input type="number" id="m-w" class="w-input" inputmode="numeric" min="0" max="100" aria-label="中間 比重"></div>
+      <div class="input-row"><label for="f-s">期末</label><input type="number" id="f-s" placeholder="0" inputmode="decimal" min="0" max="100" aria-label="期末 点数"><input type="number" id="f-w" class="w-input" inputmode="numeric" min="0" max="100" aria-label="期末 比重"></div>
+      <div class="input-row"><label for="w-s">Web</label><input type="number" id="w-s" placeholder="0" inputmode="decimal" min="0" max="100" aria-label="Web 点数"><input type="number" id="w-w" class="w-input" inputmode="numeric" min="0" max="100" aria-label="Web 比重"></div>
+      <div class="input-row"><label for="h-s">課題</label><input type="number" id="h-s" placeholder="0" inputmode="decimal" min="0" max="100" aria-label="課題 点数"><input type="number" id="h-w" class="w-input" inputmode="numeric" min="0" max="100" aria-label="課題 比重"></div>
+      <div class="input-row"><label for="a-s">出席</label><input type="number" id="a-s" placeholder="0" inputmode="decimal" min="0" max="100" aria-label="出席 点数"><input type="number" id="a-w" class="w-input" inputmode="numeric" min="0" max="100" aria-label="出席 比重"></div>
+      <div id="weight-error" class="error-msg">比重の合計を100%にしてください</div>
+    </div>
+
+    <div class="dashboard">
+      <div class="main-stats">
+        <div id="rank-badge">?</div>
+        <div class="total-box">
+          <small>CURRENT SCORE</small>
+          <span id="total-score">0</span><small>pt</small>
+        </div>
+      </div>
+
+      <div class="target-grid">
+        <div class="target-box"><span>C(60)</span><strong id="target-60">-</strong></div>
+        <div class="target-box"><span>B(70)</span><strong id="target-70">-</strong></div>
+        <div class="target-box"><span>A(80)</span><strong id="target-80">-</strong></div>
+        <div class="target-box"><span>S(90)</span><strong id="target-90">-</strong></div>
+      </div>
+      <p class="calc-note">※下段は「未入力項目」で必要な100点満点換算の点数です</p>
+    </div>
+
+    <button class="reset-btn" onclick="clearAll()">RESET DATA</button>
+  </main>
+</div>
+
+<script>
+const ids = ['m-s', 'f-s', 'w-s', 'h-s', 'a-s', 'm-w', 'f-w', 'w-w', 'h-w', 'a-w'];
+ids.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updateUI);
+});
+
+function setSubject(name, m, f, w, h, a) {
+  document.getElementById('current-subject').innerText = name;
+  document.getElementById('m-w').value = m;
+  document.getElementById('f-w').value = f;
+  document.getElementById('w-w').value = w;
+  document.getElementById('h-w').value = h;
+  document.getElementById('a-w').value = a;
+  // プリセット時は点数をクリア
+  ['m-s','f-s','w-s','h-s','a-s'].forEach(id => document.getElementById(id).value = '');
+  updateUI();
+}
+
+function updateUI() {
+  const getV = (id) => {
+    const val = document.getElementById(id).value;
+    return val === "" ? null : Number(val);
+  };
+
+  const keys = ['m', 'f', 'w', 'h', 'a'];
+  const rawItems = keys.map(k => ({
+    s: getV(k + '-s'),
+    w: Number(document.getElementById(k + '-w').value) || 0
+  }));
+
+  // 0〜100 の範囲外の入力欄を赤枠に
+  keys.forEach((k, i) => {
+    const { s, w } = rawItems[i];
+    document.getElementById(k + '-s').classList.toggle('invalid', s !== null && (s < 0 || s > 100));
+    document.getElementById(k + '-w').classList.toggle('invalid', w < 0 || w > 100);
+  });
+
+  // 比重エラーチェック（33.3 などの小数でも誤判定しないよう誤差を許容）
+  const totalWeight = rawItems.reduce((sum, i) => sum + i.w, 0);
+  const weightNg = Math.abs(totalWeight - 100) > 0.01 && totalWeight !== 0;
+  document.getElementById('weight-error').classList.toggle('show', weightNg);
+
+  // 比重の合計が100%でないときは、誤解を招く結果を出さない
+  if (weightNg) {
+    document.getElementById('total-score').innerText = '-';
+    const badge = document.getElementById('rank-badge');
+    badge.innerText = '?';
+    badge.className = '';
+    [60, 70, 80, 90].forEach(t => {
+      const el = document.getElementById(`target-${t}`);
+      el.innerText = '-';
+      el.classList.remove('ok', 'ng');
+    });
+    return;
+  }
+
+  // 現在の確定スコア（入力済み項目のみ）
+  const confirmedScore = rawItems.reduce((sum, i) => i.s !== null ? sum + (i.s * i.w / 100) : sum, 0);
+  document.getElementById('total-score').innerText = confirmedScore.toFixed(1);
+
+  // 未入力項目（比重 > 0）の比重をすべて合計して逆算対象にする
+  const remainingWeight = rawItems
+    .filter(i => i.s === null && i.w > 0)
+    .reduce((sum, i) => sum + i.w, 0);
+
+  [60, 70, 80, 90].forEach(target => {
+    const el = document.getElementById(`target-${target}`);
+    const neededGap = target - confirmedScore; // あと合計点を何点分上げればいいか
+    el.classList.remove('ok', 'ng');
+
+    if (neededGap <= 0) {
+      el.innerText = "DONE";
+      el.classList.add('ok');
+    } else if (remainingWeight === 0) {
+      el.innerText = "不可";
+      el.classList.add('ng');
+    } else {
+      // 未入力項目すべてで平均 X 点取る必要がある：X = 不足分 / (未入力の比重合計 / 100)
+      const requiredRawScore = neededGap / (remainingWeight / 100);
+
+      if (requiredRawScore > 100) {
+        el.innerText = "不可";
+        el.classList.add('ng');
+      } else {
+        el.innerText = Math.ceil(requiredRawScore); // 切り上げて整数表示
+      }
+    }
+  });
+
+  // ランクバッジ更新
+  const badge = document.getElementById('rank-badge');
+  let rank = 'F';
+  if (confirmedScore >= 90) rank = 'S'; else if (confirmedScore >= 80) rank = 'A'; else if (confirmedScore >= 70) rank = 'B'; else if (confirmedScore >= 60) rank = 'C';
+  badge.innerText = rank;
+  badge.className = 'rank-' + rank;
+}
+
+function clearAll() {
+  if (confirm("全ての入力データをリセットしますか？")) {
+    ['m-s','f-s','w-s','h-s','a-s'].forEach(id => document.getElementById(id).value = '');
+    updateUI();
+  }
+}
+</script>
+</body>
+</html>
